@@ -6,234 +6,298 @@
   <title>OLT Config Parser & ZTE C320 Migrator</title>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="bg-slate-900 text-slate-100 min-h-screen p-6 font-sans">
+<body class="bg-[#0b0f17] text-slate-100 min-h-screen p-4 md:p-6 font-sans antialiased">
 
-  <div class="max-w-6xl mx-auto">
-    <header class="mb-6 border-b border-slate-700 pb-4 flex flex-col md:flex-row md:justify-between md:items-center gap-2">
+  <div class="max-w-7xl mx-auto space-y-5">
+    <!-- Header Ringkas -->
+    <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-3 border-b border-slate-800/90">
       <div>
-        <h1 class="text-2xl font-bold text-emerald-400">OLT Config Parser & ZTE C320 Migrator</h1>
-        <p class="text-sm text-slate-400 mt-1">Auto-detect file backup OLT <b>Jolink / VSOL</b> maupun <b>ZTE C320</b>, serta dukungan registrasi satuan.</p>
+        <h1 class="text-xl md:text-2xl font-bold tracking-tight text-teal-300">OLT Config Parser & ZTE C320 Migrator</h1>
+        <p class="text-xs md:text-sm text-slate-400">Auto-detect Jolink / VSOL & ZTE C320, dukungan tempel banyak SN manual, serta pembagian blok CLI.</p>
       </div>
       <div class="flex items-center gap-2">
-        <span id="badgeFormat" class="hidden bg-blue-900/50 border border-blue-500/40 text-blue-300 px-3 py-1.5 rounded-lg text-xs font-semibold">
+        <span id="badgeFormat" class="hidden bg-cyan-950/80 border border-cyan-500/40 text-cyan-300 px-3 py-1 rounded-full text-xs font-medium">
           Format: -
         </span>
-        <span id="badgeTotal" class="hidden bg-emerald-900/50 border border-emerald-500/40 text-emerald-300 px-3 py-1.5 rounded-lg text-xs font-semibold">
-          0 Pelanggan Terdeteksi
+        <span id="badgeTotal" class="bg-teal-950/80 border border-teal-500/40 text-teal-300 px-3 py-1 rounded-full text-xs font-semibold">
+          0 ONU
         </span>
       </div>
     </header>
 
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-      
-      <!-- Panel Kiri: Upload & Manual Input (4 Kolom) -->
-      <div class="lg:col-span-4 space-y-4 h-fit">
-        
-        <!-- BAGIAN 1: UPLOAD FILE CONFIG -->
-        <div class="bg-slate-800 p-5 rounded-xl border border-slate-700 space-y-4">
-          <h2 class="text-xs font-semibold uppercase tracking-wider text-emerald-400">1. Upload File Config OLT Lama</h2>
-          <div>
-            <input type="file" id="configFile" accept=".txt,.cfg,.conf,.log,*" class="block w-full text-sm text-slate-300 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-600 file:text-white hover:file:bg-emerald-500 cursor-pointer bg-slate-900 rounded-lg border border-slate-700">
-            <p class="text-[11px] text-slate-400 mt-1.5">Mendukung file <code>.cfg</code> / <code>.txt</code> dari Jolink, VSOL, maupun ZTE C320.</p>
-          </div>
+    <!-- Grid Utama 2 Kolom -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
 
+      <!-- KOLOM KIRI: 1. SUMBER DATA ONU -->
+      <section class="lg:col-span-6 bg-[#121824] border border-slate-800 rounded-2xl p-5 md:p-6 space-y-5 shadow-xl">
+        <div class="flex items-start gap-3">
+          <span class="w-7 h-7 rounded-lg bg-teal-500/20 border border-teal-400/40 text-teal-300 font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">
+            1
+          </span>
           <div>
-            <label class="block text-xs font-semibold text-slate-300 mb-1">Pilih Sumber PON (OLT Lama)</label>
-            <select id="sourcePonFilter" onchange="updatePreviewTable()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-emerald-500">
-              <option value="ALL">-- Upload file dulu --</option>
-            </select>
+            <h2 class="text-base md:text-lg font-semibold text-white">Sumber data ONU</h2>
+            <p class="text-xs md:text-sm text-slate-400">Ambil data pelanggan dari file backup OLT, atau tempel manual.</p>
           </div>
+        </div>
 
-          <div class="grid grid-cols-2 gap-3">
+        <!-- Dropzone Upload File -->
+        <label for="configFile" class="group block cursor-pointer rounded-xl border border-teal-400/30 bg-gradient-to-r from-teal-950/70 via-cyan-950/60 to-teal-950/70 hover:border-teal-300/60 transition p-4">
+          <input type="file" id="configFile" accept=".txt,.cfg,.conf,.log,*" class="hidden">
+          <div class="flex items-center gap-3.5">
+            <div class="w-10 h-10 rounded-lg bg-teal-400/15 border border-teal-300/30 flex items-center justify-center text-teal-300 shrink-0 group-hover:scale-105 transition">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+              </svg>
+            </div>
+            <div class="min-w-0 flex-1">
+              <div id="uploadTitle" class="text-sm font-semibold text-teal-200 truncate">
+                Upload file backup (running-config / .cfg)
+              </div>
+              <div id="uploadSubtitle" class="text-xs text-teal-300/75 truncate">
+                Otomatis baca file Jolink / VSOL maupun ZTE C320
+              </div>
+            </div>
+          </div>
+        </label>
+
+        <div class="relative flex items-center justify-center">
+          <div class="border-t border-slate-800 w-full"></div>
+          <span class="bg-[#121824] px-3 text-xs text-slate-500 whitespace-nowrap">atau tempel manual</span>
+          <div class="border-t border-slate-800 w-full"></div>
+        </div>
+
+        <!-- Opsi Config -->
+        <div class="space-y-3.5">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Opsi Config</div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div>
-              <label class="block text-xs font-semibold text-slate-300 mb-1">Target PON Baru</label>
-              <input type="text" id="targetPon" value="1/1/10" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-emerald-500">
+              <label class="block text-xs text-slate-300 mb-1.5">GPON port</label>
+              <input type="text" id="targetPon" value="1/1/10" oninput="renderOutput()" class="w-full bg-[#0b0f17] border border-slate-800 focus:border-teal-400 rounded-lg px-3 py-2 text-sm text-slate-100 focus:outline-none">
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-300 mb-1">Target VLAN</label>
-              <input type="number" id="targetVlan" value="200" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-emerald-500">
+              <label class="block text-xs text-slate-300 mb-1.5">ONU start</label>
+              <input type="number" id="startOnu" value="1" min="1" max="128" oninput="syncFromManualInput()" class="w-full bg-[#0b0f17] border border-slate-800 focus:border-teal-400 rounded-lg px-3 py-2 text-sm text-slate-100 focus:outline-none">
+            </div>
+            <div>
+              <label class="block text-xs text-slate-300 mb-1.5">TCONT profile</label>
+              <input type="text" id="tcontProfile" value="50M" oninput="renderOutput()" class="w-full bg-[#0b0f17] border border-slate-800 focus:border-teal-400 rounded-lg px-3 py-2 text-sm text-slate-100 focus:outline-none">
+            </div>
+            <div>
+              <label class="block text-xs text-slate-300 mb-1.5">VLAN</label>
+              <input type="number" id="targetVlan" value="200" oninput="renderOutput()" class="w-full bg-[#0b0f17] border border-slate-800 focus:border-teal-400 rounded-lg px-3 py-2 text-sm text-slate-100 focus:outline-none">
             </div>
           </div>
 
-          <div class="grid grid-cols-2 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-semibold text-slate-300 mb-1">Mode ONU ID</label>
-              <select id="onuMode" onchange="toggleStartOnu()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-emerald-500">
+              <label class="block text-xs text-slate-300 mb-1.5">Nama default (kosong = ikut ONU ID)</label>
+              <input type="text" id="defaultNamePrefix" placeholder="kosongkan = ikut ONU ID" oninput="syncFromManualInput()" class="w-full bg-[#0b0f17] border border-slate-800 focus:border-teal-400 rounded-lg px-3 py-2 text-sm text-slate-100 placeholder:text-slate-600 focus:outline-none">
+            </div>
+            <div>
+              <label class="block text-xs text-slate-300 mb-1.5">Mode ONU ID (saat upload file)</label>
+              <select id="onuMode" onchange="onPonOrModeChange()" class="w-full bg-[#0b0f17] border border-slate-800 focus:border-teal-400 rounded-lg px-3 py-2 text-sm text-slate-100 focus:outline-none">
                 <option value="KEEP">Ikuti ID Lama</option>
-                <option value="AUTO">Urutkan Ulang</option>
+                <option value="AUTO">Urutkan dari ONU Start</option>
               </select>
             </div>
-            <div id="startOnuBox" class="opacity-50 pointer-events-none">
-              <label class="block text-xs font-semibold text-slate-300 mb-1">Mulai ID</label>
-              <input type="number" id="startOnu" value="1" min="1" max="128" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-emerald-500">
+          </div>
+        </div>
+
+        <!-- Daftar ONU -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <label for="onuListInput" class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+              Daftar ONU (Isi Otomatis Saat Upload / Tempel Manual)
+            </label>
+            <span class="text-[11px] text-slate-500">1 baris = 1 ONU</span>
+          </div>
+          <textarea id="onuListInput" rows="10" oninput="syncFromManualInput()" placeholder="Tempel daftar SN / ONU di sini (1 baris = 1 ONU)&#10;ZTEGDBA16F0E, suroto-kedaton&#10;ZTEGD77B3953|mulyono-t.harjo&#10;ZTEGDA82252B   (tanpa nama -> otomatis ikut ONU ID)&#10;atau format: onu 1 type ALL sn ZTEGDD9EDEA5" class="w-full bg-[#0b0f17] border border-slate-800 focus:border-teal-400 rounded-xl p-3.5 font-mono text-xs md:text-sm text-slate-200 placeholder:text-slate-600 focus:outline-none resize-y leading-relaxed"></textarea>
+        </div>
+
+        <!-- Baris Tombol Bawah Kolom Kiri -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <div class="flex items-center gap-2.5">
+            <button onclick="generateAll()" class="inline-flex items-center gap-2 bg-teal-500 hover:bg-teal-400 text-slate-950 font-semibold text-sm px-4 py-2 rounded-xl transition shadow-md shadow-teal-950/60">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z" />
+              </svg>
+              Generate
+            </button>
+            <button onclick="clearAll()" class="bg-[#0b0f17] hover:bg-slate-800 border border-slate-700/80 text-slate-300 font-medium text-sm px-4 py-2 rounded-xl transition">
+              Bersihkan
+            </button>
+          </div>
+
+          <span id="onuCountPill" class="bg-emerald-950/80 border border-emerald-500/40 text-emerald-300 text-xs font-semibold px-3 py-1.5 rounded-full">
+            0 ONU
+          </span>
+        </div>
+      </section>
+
+      <!-- KOLOM KANAN: 2. HASIL CONFIG ZTE -->
+      <section class="lg:col-span-6 bg-[#121824] border border-slate-800 rounded-2xl p-5 md:p-6 space-y-5 shadow-xl">
+        <div class="flex items-start gap-3">
+          <span class="w-7 h-7 rounded-lg bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">
+            2
+          </span>
+          <div>
+            <h2 class="text-base md:text-lg font-semibold text-white">Hasil config ZTE</h2>
+            <p class="text-xs md:text-sm text-slate-400">Pilih port, atur blok, lalu salin config untuk di-paste ke OLT.</p>
+          </div>
+        </div>
+
+        <!-- Pilih Port -->
+        <div class="space-y-3">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Pilih Port</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-slate-300 mb-1.5">Port dari file</label>
+              <select id="sourcePortSelect" onchange="onSourcePortChange()" class="w-full bg-[#0b0f17] border border-slate-800 focus:border-teal-400 rounded-lg px-3 py-2 text-sm text-slate-100 focus:outline-none">
+                <option value="">-- Tidak ada port file --</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs text-slate-300 mb-1.5">Ganti port (label)</label>
+              <input type="text" id="portLabelOverride" placeholder="cth: 1/2/1" oninput="applyPortLabel()" class="w-full bg-[#0b0f17] border border-slate-800 focus:border-teal-400 rounded-lg px-3 py-2 text-sm text-slate-100 placeholder:text-slate-600 focus:outline-none">
+            </div>
+          </div>
+        </div>
+
+        <!-- Pembagian Blok -->
+        <div class="space-y-3">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Pembagian Blok</div>
+          <div class="grid grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs text-slate-300 mb-1.5">Jumlah per blok</label>
+              <input type="number" id="blockSize" value="10" min="1" max="128" onchange="rebuildBlocks()" class="w-full bg-[#0b0f17] border border-slate-800 focus:border-teal-400 rounded-lg px-3 py-2 text-sm text-slate-100 focus:outline-none">
+            </div>
+            <div>
+              <label class="block text-xs text-slate-300 mb-1.5">Blok ke</label>
+              <select id="blockIndexSelect" onchange="renderOutput()" class="w-full bg-[#0b0f17] border border-slate-800 focus:border-teal-400 rounded-lg px-3 py-2 text-sm text-slate-100 focus:outline-none">
+                <option value="0">1 / 1</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs text-slate-300 mb-1.5">Rentang ONU</label>
+              <input type="text" id="blockRange" value="-" readonly class="w-full bg-[#0b0f17] border border-slate-800 rounded-lg px-3 py-2 text-sm text-slate-400 focus:outline-none">
             </div>
           </div>
 
-          <div>
-            <label class="block text-xs font-semibold text-slate-300 mb-1">TCONT Profile</label>
-            <input type="text" id="tcontProfile" value="50M" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-emerald-500">
+          <div class="flex items-center gap-2.5">
+            <button onclick="prevBlock()" class="bg-[#0b0f17] hover:bg-slate-800 border border-slate-700/80 text-slate-200 text-xs font-medium px-3.5 py-2 rounded-lg transition">
+              ← Blok
+            </button>
+            <button onclick="nextBlock()" class="bg-[#0b0f17] hover:bg-slate-800 border border-slate-700/80 text-slate-200 text-xs font-medium px-3.5 py-2 rounded-lg transition">
+              Blok →
+            </button>
+            <span id="blockInfoText" class="text-xs text-slate-400 ml-1">Menampilkan semua (0 ONU)</span>
           </div>
+        </div>
 
-          <button onclick="generateZteScript()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-2.5 px-4 rounded-lg transition shadow-lg text-sm">
-            Generate Script Massal
+        <!-- Output CLI -->
+        <div class="space-y-1.5">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Output</div>
+          <textarea id="outputScript" readonly placeholder="Config akan muncul di sini..." class="w-full h-80 bg-[#0b0f17] border border-slate-800 rounded-xl p-3.5 font-mono text-xs md:text-sm text-teal-300 placeholder:text-slate-600 focus:outline-none resize-y leading-relaxed"></textarea>
+        </div>
+
+        <!-- Tombol Salin & Download -->
+        <div class="flex flex-wrap items-center gap-2.5 pt-1">
+          <button onclick="copyAllScript()" class="inline-flex items-center gap-2 bg-teal-500 hover:bg-teal-400 text-slate-950 font-semibold text-sm px-4 py-2 rounded-xl transition shadow-md shadow-teal-950/60">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            Salin Semua
+          </button>
+          <button onclick="copyOnuLinesOnly()" class="bg-[#0b0f17] hover:bg-slate-800 border border-slate-700/80 text-slate-200 font-medium text-sm px-4 py-2 rounded-xl transition">
+            Salin Baris ONU saja
+          </button>
+          <button onclick="downloadTxt()" class="bg-[#0b0f17] hover:bg-slate-800 border border-slate-700/80 text-slate-200 font-medium text-sm px-4 py-2 rounded-xl transition">
+            Download .txt
           </button>
         </div>
-
-        <!-- BAGIAN 2: INPUT MANUAL SATUAN -->
-        <div class="bg-slate-800 p-5 rounded-xl border border-slate-700 space-y-3">
-          <h2 class="text-xs font-semibold uppercase tracking-wider text-blue-400">2. Atau Input Satuan (Manual)</h2>
-          
-          <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label class="block text-[11px] text-slate-300 mb-1">Target PON</label>
-              <input type="text" id="manPon" value="1/1/10" class="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1.5 text-xs">
-            </div>
-            <div>
-              <label class="block text-[11px] text-slate-300 mb-1">ONU ID</label>
-              <input type="number" id="manOnuId" value="60" class="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1.5 text-xs">
-            </div>
-          </div>
-
-          <div>
-            <label class="block text-[11px] text-slate-300 mb-1">Serial Number (SN)</label>
-            <input type="text" id="manSn" placeholder="ZTEGDBA16F0E" class="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1.5 text-xs uppercase font-mono">
-          </div>
-
-          <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label class="block text-[11px] text-slate-300 mb-1">Nama Pelanggan</label>
-              <input type="text" id="manName" placeholder="suroto-kedaton" class="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1.5 text-xs">
-            </div>
-            <div>
-              <label class="block text-[11px] text-slate-300 mb-1">VLAN ID</label>
-              <input type="number" id="manVlan" value="200" class="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1.5 text-xs">
-            </div>
-          </div>
-
-          <button onclick="generateSingleScript()" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-semibold py-2 px-3 rounded-lg text-xs transition shadow">
-            Generate Script Satuan
-          </button>
-        </div>
-
-      </div>
-
-      <!-- Panel Kanan: Preview Data & Output Script (8 Kolom) -->
-      <div class="lg:col-span-8 space-y-6">
-        
-        <!-- Tabel Preview Hasil Deteksi -->
-        <div class="bg-slate-800 p-5 rounded-xl border border-slate-700">
-          <div class="flex justify-between items-center mb-3">
-            <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Preview Data Terdeteksi (<span id="filteredCount">0</span> Pelanggan)</h2>
-          </div>
-          <div class="overflow-x-auto max-h-56 overflow-y-auto border border-slate-700 rounded-lg">
-            <table class="w-full text-left text-xs">
-              <thead class="bg-slate-900 text-slate-300 sticky top-0">
-                <tr>
-                  <th class="p-2.5">PON Lama</th>
-                  <th class="p-2.5">ONU ID</th>
-                  <th class="p-2.5">Serial Number (SN)</th>
-                  <th class="p-2.5">Nama / Deskripsi</th>
-                </tr>
-              </thead>
-              <tbody id="previewTableBody" class="divide-y divide-slate-700/60 bg-slate-850">
-                <tr>
-                  <td colspan="4" class="p-4 text-center text-slate-500">Silakan upload file konfigurasi OLT lama di panel sebelah kiri.</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <!-- Output Script CLI -->
-        <div class="bg-slate-800 p-5 rounded-xl border border-slate-700 flex flex-col">
-          <div class="flex justify-between items-center mb-3">
-            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Hasil Script CLI ZTE C320</span>
-            <div class="space-x-2">
-              <button onclick="copyScript()" class="bg-slate-700 hover:bg-slate-600 text-xs px-3 py-1.5 rounded-lg font-medium transition">Copy Script</button>
-              <button onclick="downloadTxt()" class="bg-blue-600 hover:bg-blue-500 text-xs px-3 py-1.5 rounded-lg font-medium transition">Download .txt</button>
-            </div>
-          </div>
-          <textarea id="outputScript" readonly placeholder="Script CLI ZTE C320 akan muncul di sini..." class="w-full h-80 bg-slate-950 text-emerald-400 font-mono text-xs p-4 rounded-lg border border-slate-700 focus:outline-none resize-y"></textarea>
-        </div>
-
-      </div>
+      </section>
 
     </div>
   </div>
 
   <script>
-    let parsedOnus = [];
+    let parsedByPort = {};
+    let activeItems = [];
+    let blocks = [];
 
-    // Event Listener Upload File
     document.getElementById('configFile').addEventListener('change', function(e) {
       const file = e.target.files[0];
       if (!file) return;
 
+      document.getElementById('uploadTitle').textContent = file.name;
       const reader = new FileReader();
       reader.onload = function(evt) {
-        detectAndParse(evt.target.result);
+        processUploadedConfig(evt.target.result);
       };
       reader.readAsText(file);
     });
 
-    // Router Deteksi Otomatis: Jolink/VSOL vs ZTE C320
-    function detectAndParse(rawText) {
-      parsedOnus = [];
-      let onuMap = {};
-      let detectedType = '';
+    function processUploadedConfig(rawText) {
+      const isZte = /interface\s+gpon-olt_/i.test(rawText) || /interface\s+gpon-onu_/i.test(rawText);
+      const isJolink = /interface\s+gpon\s+\d+\/\d+/i.test(rawText) && /onu\s+add\s+\d+/i.test(rawText);
 
-      // Cek ciri khas file ZTE vs Jolink/VSOL
-      const isZteFormat = /interface\s+gpon-olt_/i.test(rawText) || /interface\s+gpon-onu_/i.test(rawText);
-      const isJolinkFormat = /interface\s+gpon\s+\d+\/\d+/i.test(rawText) && /onu\s+add\s+\d+/i.test(rawText);
+      let map = {};
+      let fmt = 'Auto';
 
-      if (isZteFormat) {
-        detectedType = 'ZTE C320';
-        onuMap = parseZteConfig(rawText);
-      } else if (isJolinkFormat) {
-        detectedType = 'Jolink / VSOL';
-        onuMap = parseJolinkVsolConfig(rawText);
+      if (isZte) {
+        fmt = 'ZTE C320';
+        map = parseZteConfig(rawText);
+      } else if (isJolink) {
+        fmt = 'Jolink / VSOL';
+        map = parseJolinkVsolConfig(rawText);
       } else {
-        // Fallback: coba jalankan keduanya dan gabungkan jika format campuran
-        detectedType = 'Auto / Campuran';
-        const mapA = parseZteConfig(rawText);
-        const mapB = parseJolinkVsolConfig(rawText);
-        onuMap = Object.keys(mapA).length > 0 ? mapA : mapB;
+        const zteMap = parseZteConfig(rawText);
+        const jolinkMap = parseJolinkVsolConfig(rawText);
+        map = Object.keys(zteMap).length > 0 ? zteMap : jolinkMap;
+        fmt = Object.keys(zteMap).length > 0 ? 'ZTE C320' : 'Jolink / VSOL';
       }
 
-      // Ratakan hasil map ke array terurut
-      const ponList = Object.keys(onuMap).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
-      ponList.forEach(pon => {
-        const ids = Object.keys(onuMap[pon]).map(Number).sort((a, b) => a - b);
+      parsedByPort = {};
+      let totalCount = 0;
+      const ports = Object.keys(map).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+
+      ports.forEach(port => {
+        const ids = Object.keys(map[port]).map(Number).sort((a, b) => a - b);
+        const list = [];
         ids.forEach(id => {
-          if (onuMap[pon][id].sn) {
-            parsedOnus.push(onuMap[pon][id]);
+          if (map[port][id].sn) {
+            list.push({
+              id: id,
+              sn: map[port][id].sn.toUpperCase(),
+              desc: map[port][id].desc || String(id)
+            });
           }
         });
-      });
-
-      // Update Dropdown Filter PON
-      const select = document.getElementById('sourcePonFilter');
-      select.innerHTML = `<option value="ALL">Semua PON (${parsedOnus.length} ONU)</option>`;
-      ponList.forEach(pon => {
-        const count = parsedOnus.filter(item => item.pon === pon).length;
-        if (count > 0) {
-          select.innerHTML += `<option value="${pon}">PON ${pon} (${count} ONU)</option>`;
+        if (list.length > 0) {
+          parsedByPort[port] = list;
+          totalCount += list.length;
         }
       });
 
-      // Update Badge Status
-      const badgeFormat = document.getElementById('badgeFormat');
-      badgeFormat.textContent = `Format: ${detectedType}`;
-      badgeFormat.classList.remove('hidden');
+      document.getElementById('uploadSubtitle').textContent = `Terbaca ${totalCount} ONU pada ${Object.keys(parsedByPort).length} port (${fmt})`;
 
-      const badgeTotal = document.getElementById('badgeTotal');
-      badgeTotal.textContent = `${parsedOnus.length} Pelanggan Terdeteksi`;
-      badgeTotal.classList.remove('hidden');
+      const badgeFmt = document.getElementById('badgeFormat');
+      badgeFmt.textContent = `Format: ${fmt}`;
+      badgeFmt.classList.remove('hidden');
 
-      updatePreviewTable();
+      const portSelect = document.getElementById('sourcePortSelect');
+      const availablePorts = Object.keys(parsedByPort);
+      if (availablePorts.length > 0) {
+        portSelect.innerHTML = availablePorts.map(p =>
+          `<option value="${p}">${p} (${parsedByPort[p].length} ONU)</option>`
+        ).join('');
+        onSourcePortChange();
+      } else {
+        portSelect.innerHTML = `<option value="">-- Tidak ada port ditemukan --</option>`;
+      }
     }
 
-    // PARSER 1: Khusus File Jolink / VSOL / CDATA
     function parseJolinkVsolConfig(rawText) {
       const lines = rawText.split(/\r?\n/);
       let currentPon = '';
@@ -243,7 +307,6 @@
         const trimmed = line.trim();
         if (!trimmed || trimmed === '!') return;
 
-        // Masuk blok interface gpon 0/1
         const ponMatch = trimmed.match(/^interface\s+gpon\s+(\d+\/\d+)/i);
         if (ponMatch) {
           currentPon = ponMatch[1];
@@ -251,29 +314,26 @@
           return;
         }
 
-        // Keluar blok interface
         if (trimmed === 'exit') {
           currentPon = '';
           return;
         }
 
         if (currentPon) {
-          // Contoh: onu add 1 profile default sn ZTEGdd9edea5
           const snMatch = trimmed.match(/^onu\s+add\s+(\d+)\s+.*?\bsn\s+([A-Za-z0-9]+)/i);
           if (snMatch) {
             const id = parseInt(snMatch[1], 10);
             const sn = snMatch[2].trim().toUpperCase();
-            if (!map[currentPon][id]) map[currentPon][id] = { pon: currentPon, id: id, sn: '', desc: '' };
+            if (!map[currentPon][id]) map[currentPon][id] = { sn: '', desc: '' };
             map[currentPon][id].sn = sn;
             return;
           }
 
-          // Contoh: onu 1 desc roni-pc26
           const descMatch = trimmed.match(/^onu\s+(\d+)\s+desc\s+(.+)/i);
           if (descMatch) {
             const id = parseInt(descMatch[1], 10);
             const desc = descMatch[2].trim();
-            if (!map[currentPon][id]) map[currentPon][id] = { pon: currentPon, id: id, sn: '', desc: '' };
+            if (!map[currentPon][id]) map[currentPon][id] = { sn: '', desc: '' };
             map[currentPon][id].desc = desc;
           }
         }
@@ -282,10 +342,9 @@
       return map;
     }
 
-    // PARSER 2: Khusus File ZTE C320
     function parseZteConfig(rawText) {
       const lines = rawText.split(/\r?\n/);
-      let mode = ''; // 'OLT' atau 'ONU'
+      let mode = '';
       let currentPon = '';
       let currentOnuId = null;
       let map = {};
@@ -294,7 +353,6 @@
         const trimmed = line.trim();
         if (!trimmed || trimmed === '!') return;
 
-        // Blok interface gpon-olt_1/1/1
         const oltMatch = trimmed.match(/^interface\s+gpon-olt_(\d+\/\d+\/\d+)/i);
         if (oltMatch) {
           mode = 'OLT';
@@ -304,7 +362,6 @@
           return;
         }
 
-        // Blok interface gpon-onu_1/1/1:91
         const onuMatch = trimmed.match(/^interface\s+gpon-onu_(\d+\/\d+\/\d+):(\d+)/i);
         if (onuMatch) {
           mode = 'ONU';
@@ -312,12 +369,11 @@
           currentOnuId = parseInt(onuMatch[2], 10);
           if (!map[currentPon]) map[currentPon] = {};
           if (!map[currentPon][currentOnuId]) {
-            map[currentPon][currentOnuId] = { pon: currentPon, id: currentOnuId, sn: '', desc: '' };
+            map[currentPon][currentOnuId] = { sn: '', desc: '' };
           }
           return;
         }
 
-        // Blok pon-onu-mng (abaikan agar tidak menimpa data)
         if (/^pon-onu-mng/i.test(trimmed)) {
           mode = 'MNG';
           return;
@@ -330,18 +386,16 @@
           return;
         }
 
-        // Ambil SN di dalam blok gpon-olt_
         if (mode === 'OLT' && currentPon) {
           const snMatch = trimmed.match(/^onu\s+(\d+)\s+.*?\bsn\s+([A-Za-z0-9]+)/i);
           if (snMatch) {
             const id = parseInt(snMatch[1], 10);
             const sn = snMatch[2].trim().toUpperCase();
-            if (!map[currentPon][id]) map[currentPon][id] = { pon: currentPon, id: id, sn: '', desc: '' };
+            if (!map[currentPon][id]) map[currentPon][id] = { sn: '', desc: '' };
             map[currentPon][id].sn = sn;
           }
         }
 
-        // Ambil Nama di dalam blok gpon-onu_
         if (mode === 'ONU' && currentPon && currentOnuId !== null) {
           const nameMatch = trimmed.match(/^name\s+(.+)/i);
           if (nameMatch) {
@@ -353,136 +407,233 @@
       return map;
     }
 
-    function getFilteredData() {
-      const selectedPon = document.getElementById('sourcePonFilter').value;
-      if (selectedPon === 'ALL') return parsedOnus;
-      return parsedOnus.filter(item => item.pon === selectedPon);
+    function onSourcePortChange() {
+      const selectedPort = document.getElementById('sourcePortSelect').value;
+      const list = parsedByPort[selectedPort] || [];
+
+      const lines = list.map(item => {
+        const cleanDesc = item.desc ? item.desc.replace(/\s+/g, '-') : String(item.id);
+        return `onu ${item.id} type ALL sn ${item.sn} name ${cleanDesc}`;
+      });
+
+      document.getElementById('onuListInput').value = lines.join('\n');
+      syncFromManualInput();
     }
 
-    function updatePreviewTable() {
-      const data = getFilteredData();
-      const tbody = document.getElementById('previewTableBody');
-      document.getElementById('filteredCount').textContent = data.length;
+    function onPonOrModeChange() {
+      syncFromManualInput();
+    }
 
-      if (data.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="4" class="p-4 text-center text-slate-500">Tidak ada data ONU ditemukan.</td></tr>`;
+    function applyPortLabel() {
+      const overrideVal = document.getElementById('portLabelOverride').value.trim();
+      if (overrideVal) {
+        document.getElementById('targetPon').value = overrideVal;
+      }
+      renderOutput();
+    }
+
+    function syncFromManualInput() {
+      const rawLines = document.getElementById('onuListInput').value.split(/\r?\n/);
+      let startId = parseInt(document.getElementById('startOnu').value, 10);
+      if (isNaN(startId) || startId < 1) startId = 1;
+
+      const mode = document.getElementById('onuMode').value;
+      const prefix = document.getElementById('defaultNamePrefix').value.trim();
+      let autoCounter = startId;
+
+      const items = [];
+      rawLines.forEach(line => {
+        const trimmed = line.trim();
+        if (!trimmed) return;
+
+        const cliMatch = trimmed.match(/^onu\s+(\d+)\s+.*?\bsn\s+([A-Za-z0-9]+)(?:\s+name\s+(.+))?$/i);
+        if (cliMatch) {
+          const parsedId = parseInt(cliMatch[1], 10);
+          const onuId = (mode === 'KEEP') ? parsedId : autoCounter++;
+          const sn = cliMatch[2].trim().toUpperCase();
+          const name = (cliMatch[3] || '').trim() || (prefix ? `${prefix}-${onuId}` : String(onuId));
+          items.push({ id: onuId, sn, desc: name });
+          return;
+        }
+
+        const parts = trimmed.split(/[,;|]/);
+        const sn = (parts[0] || '').trim().toUpperCase();
+        if (!sn) return;
+
+        const onuId = autoCounter++;
+        const customName = (parts[1] || '').trim();
+        const name = customName || (prefix ? `${prefix}-${onuId}` : String(onuId));
+        items.push({ id: onuId, sn, desc: name });
+      });
+
+      activeItems = items;
+      updateCounts(items.length);
+      rebuildBlocks();
+    }
+
+    function updateCounts(count) {
+      document.getElementById('badgeTotal').textContent = `${count} ONU`;
+      document.getElementById('onuCountPill').textContent = `${count} ONU`;
+    }
+
+    function rebuildBlocks() {
+      let size = parseInt(document.getElementById('blockSize').value, 10);
+      if (isNaN(size) || size < 1) size = 10;
+
+      blocks = [];
+      for (let i = 0; i < activeItems.length; i += size) {
+        blocks.push(activeItems.slice(i, i + size));
+      }
+
+      const select = document.getElementById('blockIndexSelect');
+      if (blocks.length === 0) {
+        select.innerHTML = `<option value="0">1 / 1</option>`;
+        document.getElementById('blockRange').value = '-';
+        document.getElementById('blockInfoText').textContent = 'Menampilkan 0 ONU';
+        renderOutput();
         return;
       }
 
-      tbody.innerHTML = data.map(row => `
-        <tr class="hover:bg-slate-800/80">
-          <td class="p-2 font-mono text-emerald-400">${row.pon}</td>
-          <td class="p-2 font-mono">${row.id}</td>
-          <td class="p-2 font-mono text-amber-300">${row.sn}</td>
-          <td class="p-2">${row.desc || '-'}</td>
-        </tr>
-      `).join('');
+      const prevIdx = Math.min(parseInt(select.value, 10) || 0, blocks.length - 1);
+      select.innerHTML = blocks.map((_, idx) =>
+        `<option value="${idx}">${idx + 1} / ${blocks.length}</option>`
+      ).join('');
+      select.value = String(prevIdx);
+
+      renderOutput();
     }
 
-    function toggleStartOnu() {
-      const mode = document.getElementById('onuMode').value;
-      const box = document.getElementById('startOnuBox');
-      if (mode === 'AUTO') {
-        box.classList.remove('opacity-50', 'pointer-events-none');
-      } else {
-        box.classList.add('opacity-50', 'pointer-events-none');
+    function prevBlock() {
+      const select = document.getElementById('blockIndexSelect');
+      const idx = parseInt(select.value, 10) || 0;
+      if (idx > 0) {
+        select.value = String(idx - 1);
+        renderOutput();
       }
     }
 
-    // Generator Script Massal
-    function generateZteScript() {
-      const data = getFilteredData();
-      if (data.length === 0) {
-        alert("Tidak ada data pelanggan yang bisa di-generate!");
+    function nextBlock() {
+      const select = document.getElementById('blockIndexSelect');
+      const idx = parseInt(select.value, 10) || 0;
+      if (idx < blocks.length - 1) {
+        select.value = String(idx + 1);
+        renderOutput();
+      }
+    }
+
+    function generateAll() {
+      syncFromManualInput();
+      if (activeItems.length === 0) {
+        document.getElementById('outputScript').value = '';
+        alert('Masukkan atau upload daftar ONU terlebih dahulu.');
+      }
+    }
+
+    function renderOutput() {
+      const targetPon = (document.getElementById('portLabelOverride').value.trim() || document.getElementById('targetPon').value.trim() || '1/1/10');
+      const vlan = document.getElementById('targetVlan').value.trim() || '200';
+      const profile = document.getElementById('tcontProfile').value.trim() || '50M';
+
+      if (blocks.length === 0) {
+        document.getElementById('outputScript').value = '';
+        document.getElementById('blockRange').value = '-';
+        document.getElementById('blockInfoText').textContent = 'Menampilkan 0 ONU';
         return;
       }
 
-      const targetPon = document.getElementById('targetPon').value.trim();
-      const vlan = document.getElementById('targetVlan').value.trim();
-      const profile = document.getElementById('tcontProfile').value.trim();
-      const mode = document.getElementById('onuMode').value;
-      let autoOnuId = parseInt(document.getElementById('startOnu').value, 10);
+      const idx = parseInt(document.getElementById('blockIndexSelect').value, 10) || 0;
+      const currentBlock = blocks[idx] || [];
 
-      let script = "conf t\n";
+      const firstId = currentBlock[0]?.id ?? '-';
+      const lastId = currentBlock[currentBlock.length - 1]?.id ?? '-';
+      document.getElementById('blockRange').value = currentBlock.length > 0 ? `${firstId} - ${lastId}` : '-';
+      document.getElementById('blockInfoText').textContent = `Blok ${idx + 1} dari ${blocks.length} (${currentBlock.length} ONU)`;
 
-      data.forEach(item => {
-        const finalOnuId = (mode === 'KEEP') ? item.id : autoOnuId++;
-        const cleanName = (item.desc || `ONU-${finalOnuId}`).replace(/\s+/g, '-');
-        const cleanSn = item.sn.toUpperCase();
+      let script = "";
+      currentBlock.forEach(item => {
+        const cleanName = String(item.desc || item.id).trim().replace(/\s+/g, '-');
+        const cleanSn = item.sn.trim().toUpperCase();
 
+        script += `conf t\n`;
         script += `interface gpon-olt_${targetPon}\n`;
-        script += `  onu ${finalOnuId} type ALL sn ${cleanSn}\n`;
+        script += `  onu ${item.id} type ALL sn ${cleanSn}\n`;
         script += `exit\n`;
-        script += `interface gpon-onu_${targetPon}:${finalOnuId}\n`;
+        script += `interface gpon-onu_${targetPon}:${item.id}\n`;
         script += `  name ${cleanName}\n`;
         script += `  tcont 1 name T profile ${profile}\n`;
         script += `  gemport 1 name G tcont 1\n`;
         script += `  service-port 1 vport 1 user-vlan ${vlan} vlan ${vlan}\n`;
         script += `exit\n`;
-        script += `pon-onu-mng gpon-onu_${targetPon}:${finalOnuId}\n`;
+        script += `pon-onu-mng gpon-onu_${targetPon}:${item.id}\n`;
         script += `  service servicename gemport 1 vlan ${vlan}\n`;
         script += `  security-mgmt 212 state enable mode forward protocol web http\n`;
         script += `  int wifi wifi_0/2 state unlock\n`;
         script += `  vlan port veip_1 mode hybrid\n`;
-        script += `exit\n!\n`;
+        script += `exit\n`;
       });
-
       script += "end\nwr\n";
+
       document.getElementById('outputScript').value = script;
     }
 
-    // Generator Script Satuan (Manual)
-    function generateSingleScript() {
-      const pon = document.getElementById('manPon').value.trim();
-      const onuId = document.getElementById('manOnuId').value.trim();
-      const sn = document.getElementById('manSn').value.trim().toUpperCase();
-      let nama = document.getElementById('manName').value.trim();
-      const vlan = document.getElementById('manVlan').value.trim();
-      const profile = document.getElementById('tcontProfile').value.trim();
+    function clearAll() {
+      parsedByPort = {};
+      activeItems = [];
+      blocks = [];
+      document.getElementById('configFile').value = '';
+      document.getElementById('uploadTitle').textContent = 'Upload file backup (running-config / .cfg)';
+      document.getElementById('uploadSubtitle').textContent = 'Otomatis baca file Jolink / VSOL maupun ZTE C320';
+      document.getElementById('badgeFormat').classList.add('hidden');
+      document.getElementById('sourcePortSelect').innerHTML = '<option value="">-- Tidak ada port file --</option>';
+      document.getElementById('onuListInput').value = '';
+      document.getElementById('outputScript').value = '';
+      document.getElementById('blockRange').value = '-';
+      updateCounts(0);
+      rebuildBlocks();
+    }
 
-      if (!sn || !nama) {
-        alert("Serial Number (SN) dan Nama Pelanggan wajib diisi!");
-        return;
+    function copyTextToClipboard(text, successMsg) {
+      if (!text) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => alert(successMsg)).catch(() => fallbackCopy(text, successMsg));
+      } else {
+        fallbackCopy(text, successMsg);
       }
-
-      nama = nama.replace(/\s+/g, '-');
-
-      let script = "conf t\n";
-      script += `interface gpon-olt_${pon}\n`;
-      script += `  onu ${onuId} type ALL sn ${sn}\n`;
-      script += `exit\n`;
-      script += `interface gpon-onu_${pon}:${onuId}\n`;
-      script += `  name ${nama}\n`;
-      script += `  tcont 1 name T profile ${profile}\n`;
-      script += `  gemport 1 name G tcont 1\n`;
-      script += `  service-port 1 vport 1 user-vlan ${vlan} vlan ${vlan}\n`;
-      script += `exit\n`;
-      script += `pon-onu-mng gpon-onu_${pon}:${onuId}\n`;
-      script += `  service servicename gemport 1 vlan ${vlan}\n`;
-      script += `  security-mgmt 212 state enable mode forward protocol web http\n`;
-      script += `  int wifi wifi_0/2 state unlock\n`;
-      script += `  vlan port veip_1 mode hybrid\n`;
-      script += `exit\n!\n`;
-      script += "end\nwr\n";
-
-      document.getElementById('outputScript').value = script;
     }
 
-    function copyScript() {
-      const textarea = document.getElementById('outputScript');
-      if (!textarea.value) return;
-      textarea.select();
+    function fallbackCopy(text, successMsg) {
+      const temp = document.createElement('textarea');
+      temp.value = text;
+      document.body.appendChild(temp);
+      temp.select();
       document.execCommand('copy');
-      alert("Script berhasil disalin ke clipboard!");
+      document.body.removeChild(temp);
+      alert(successMsg);
+    }
+
+    function copyAllScript() {
+      const val = document.getElementById('outputScript').value;
+      copyTextToClipboard(val, 'Seluruh config pada blok aktif berhasil disalin!');
+    }
+
+    function copyOnuLinesOnly() {
+      const val = document.getElementById('outputScript').value;
+      if (!val) return;
+      const onuLines = val
+        .split(/\r?\n/)
+        .map(line => line.trim())
+        .filter(line => /^onu\s+\d+\s+type\s+/i.test(line))
+        .join('\n');
+      copyTextToClipboard(onuLines, 'Baris "onu ... type ... sn ..." berhasil disalin!');
     }
 
     function downloadTxt() {
       const text = document.getElementById('outputScript').value;
       if (!text) return;
-      const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
-      const link = document.createElement("a");
+      const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+      const link = document.createElement('a');
       link.href = URL.createObjectURL(blob);
-      link.download = `script_zte_c320.txt`;
+      link.download = 'script_zte_c320.txt';
       link.click();
     }
   </script>
