@@ -203,15 +203,15 @@
 
         <!-- Tombol Salin & Download -->
         <div class="flex flex-wrap items-center gap-2.5 pt-1">
-          <button onclick="copyAllScript()" class="inline-flex items-center gap-2 bg-teal-500 hover:bg-teal-400 text-slate-950 font-semibold text-sm px-4 py-2 rounded-xl transition shadow-md shadow-teal-950/60">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-            </svg>
-            Salin Semua
-          </button>
-          <button onclick="copyOnuLinesOnly()" class="bg-[#0b0f17] hover:bg-slate-800 border border-slate-700/80 text-slate-200 font-medium text-sm px-4 py-2 rounded-xl transition">
-            Salin Baris ONU saja
-          </button>
+          <button onclick="copyAllScript(this)" class="inline-flex items-center gap-2 bg-teal-500 hover:bg-teal-400 text-slate-950 font-semibold text-sm px-4 py-2 rounded-xl transition shadow-md shadow-teal-950/60">
+			<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+			<path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+			</svg>
+		Salin Semua
+		</button>
+		<button onclick="copyOnuLinesOnly(this)" class="bg-[#0b0f17] hover:bg-slate-800 border border-slate-700/80 text-slate-200 font-medium text-sm px-4 py-2 rounded-xl transition">
+		Salin Baris ONU saja
+		</button>
           <button onclick="downloadTxt()" class="bg-[#0b0f17] hover:bg-slate-800 border border-slate-700/80 text-slate-200 font-medium text-sm px-4 py-2 rounded-xl transition">
             Download .txt
           </button>
@@ -556,19 +556,19 @@
 
         script += `conf t\n`;
         script += `interface gpon-olt_${targetPon}\n`;
-        script += `  onu ${item.id} type ALL sn ${cleanSn}\n`;
+        script += `onu ${item.id} type ALL sn ${cleanSn}\n`;
         script += `exit\n`;
         script += `interface gpon-onu_${targetPon}:${item.id}\n`;
-        script += `  name ${cleanName}\n`;
-        script += `  tcont 1 name T profile ${profile}\n`;
-        script += `  gemport 1 name G tcont 1\n`;
-        script += `  service-port 1 vport 1 user-vlan ${vlan} vlan ${vlan}\n`;
+        script += `name ${cleanName}\n`;
+        script += `tcont 1 name T profile ${profile}\n`;
+        script += `gemport 1 name G tcont 1\n`;
+        script += `service-port 1 vport 1 user-vlan ${vlan} vlan ${vlan}\n`;
         script += `exit\n`;
         script += `pon-onu-mng gpon-onu_${targetPon}:${item.id}\n`;
-        script += `  service servicename gemport 1 vlan ${vlan}\n`;
-        script += `  security-mgmt 212 state enable mode forward protocol web http\n`;
-        script += `  int wifi wifi_0/2 state unlock\n`;
-        script += `  vlan port veip_1 mode hybrid\n`;
+        script += `service servicename gemport 1 vlan ${vlan}\n`;
+        script += `security-mgmt 212 state enable mode forward protocol web http\n`;
+        script += `int wifi wifi_0/2 state unlock\n`;
+        script += `vlan port veip_1 mode hybrid\n`;
         script += `exit\n`;
       });
       script += "end\nwr\n";
@@ -592,31 +592,48 @@
       rebuildBlocks();
     }
 
-    function copyTextToClipboard(text, successMsg) {
+    function flashButtonFeedback(btnEl, copiedText = '✓ Tersalin!') {
+      if (!btnEl) return;
+      if (!btnEl.dataset.origHtml) {
+        btnEl.dataset.origHtml = btnEl.innerHTML;
+      }
+      btnEl.innerHTML = copiedText;
+      btnEl.classList.add('ring-2', 'ring-teal-300/70');
+
+      clearTimeout(btnEl._flashTimer);
+      btnEl._flashTimer = setTimeout(() => {
+        btnEl.innerHTML = btnEl.dataset.origHtml;
+        btnEl.classList.remove('ring-2', 'ring-teal-300/70');
+      }, 1500);
+    }
+
+    function copyTextToClipboard(text, btnEl, copiedText) {
       if (!text) return;
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(() => alert(successMsg)).catch(() => fallbackCopy(text, successMsg));
+        navigator.clipboard.writeText(text)
+          .then(() => flashButtonFeedback(btnEl, copiedText))
+          .catch(() => fallbackCopy(text, btnEl, copiedText));
       } else {
-        fallbackCopy(text, successMsg);
+        fallbackCopy(text, btnEl, copiedText);
       }
     }
 
-    function fallbackCopy(text, successMsg) {
+    function fallbackCopy(text, btnEl, copiedText) {
       const temp = document.createElement('textarea');
       temp.value = text;
       document.body.appendChild(temp);
       temp.select();
       document.execCommand('copy');
       document.body.removeChild(temp);
-      alert(successMsg);
+      flashButtonFeedback(btnEl, copiedText);
     }
 
-    function copyAllScript() {
+    function copyAllScript(btnEl) {
       const val = document.getElementById('outputScript').value;
-      copyTextToClipboard(val, 'Seluruh config pada blok aktif berhasil disalin!');
+      copyTextToClipboard(val, btnEl, '✓ Tersalin!');
     }
 
-    function copyOnuLinesOnly() {
+    function copyOnuLinesOnly(btnEl) {
       const val = document.getElementById('outputScript').value;
       if (!val) return;
       const onuLines = val
@@ -624,7 +641,7 @@
         .map(line => line.trim())
         .filter(line => /^onu\s+\d+\s+type\s+/i.test(line))
         .join('\n');
-      copyTextToClipboard(onuLines, 'Baris "onu ... type ... sn ..." berhasil disalin!');
+      copyTextToClipboard(onuLines, btnEl, '✓ ONU Tersalin!');
     }
 
     function downloadTxt() {
